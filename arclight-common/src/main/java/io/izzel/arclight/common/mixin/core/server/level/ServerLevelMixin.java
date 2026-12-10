@@ -655,7 +655,7 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
      * standing in a Multiverse world gets told about the overworld's weather and renders rain for a world that
      * is not raining. The dimension-filtered overload is used instead, matching what NeoForge already ships.
      */
-    @Redirect(method = "advanceWeatherCycle", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;broadcastAll(Lnet/minecraft/network/protocol/Packet;)V"))
+    @Redirect(method = "advanceWeatherCycle", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;broadcastAll(Lnet/minecraft/network/protocol/Packet;)V"))
     private void arclight$scopeWeatherBroadcast(PlayerList playerList, Packet<?> packet) {
         playerList.broadcastAll(packet, this.dimension());
     }

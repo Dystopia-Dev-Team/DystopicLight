@@ -405,27 +405,17 @@ public abstract class CraftServerMixin implements CraftServerBridge {
             } else {
                 WorldOptions options = new WorldOptions(creator.seed(), creator.generateStructures(), false);
                 LevelSettings settings = new LevelSettings(name, GameType.byId(this.getDefaultGameMode().getValue()), hardcore, Difficulty.EASY, false, new GameRules(), context.dataConfiguration());
-                // Arclight start: handle base generator
-                if (isCustom) {
-                    DedicatedServerProperties.WorldDimensionData properties = new DedicatedServerProperties.WorldDimensionData(GsonHelper.parse(creator.generatorSettings().isEmpty() ? "{}" : creator.generatorSettings()), creator.type().name().toLowerCase(Locale.ROOT));
-                    WorldDimensions worldDimensions = properties.create(context.datapackWorldgen());
-                    WorldDimensions.Complete baked = worldDimensions.bake(datapackStems);
-                    Lifecycle lifecycle = baked.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
-                    levelData = new PrimaryLevelData(settings, options, baked.specialWorldProperty(), lifecycle);
-                    dimensions = baked.dimensionsRegistryAccess();
-                } else {
-                    WorldData template = this.console.getWorldData();
-                    final PrimaryLevelData.SpecialWorldProperty property;
-                    if (template.isDebugWorld()) {
-                        property = PrimaryLevelData.SpecialWorldProperty.DEBUG;
-                    } else if (template.isFlatWorld()) {
-                        property = PrimaryLevelData.SpecialWorldProperty.FLAT;
-                    } else {
-                        property = PrimaryLevelData.SpecialWorldProperty.NONE;
-                    }
-                    levelData = new PrimaryLevelData(settings, options, property, template.worldGenSettingsLifecycle());
-                    dimensions = this.console.registries().getLayer(RegistryLayer.DIMENSIONS);
-                }
+                // Arclight start: build this world's dimension registry from the WorldCreator, like CraftBukkit/Paper.
+                // Reusing the server's DIMENSIONS layer made every new world inherit the main world's level-type,
+                // generator settings, biome/structure configuration and special world property (flat/debug).
+                DedicatedServerProperties.WorldDimensionData properties = new DedicatedServerProperties.WorldDimensionData(
+                    GsonHelper.parse(creator.generatorSettings().isEmpty() ? "{}" : creator.generatorSettings()),
+                    creator.type().name().toLowerCase(Locale.ROOT));
+                WorldDimensions worldDimensions = properties.create(context.datapackWorldgen());
+                WorldDimensions.Complete baked = worldDimensions.bake(datapackStems);
+                Lifecycle lifecycle = baked.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
+                levelData = new PrimaryLevelData(settings, options, baked.specialWorldProperty(), lifecycle);
+                dimensions = baked.dimensionsRegistryAccess();
                 // Arclight end
             }
 

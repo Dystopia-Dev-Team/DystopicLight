@@ -1,7 +1,9 @@
 package io.izzel.arclight.common.mod.util.remapper.patcher.integrated;
 
 import io.izzel.arclight.api.PluginPatcher;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,6 +24,23 @@ public class IntegratedPatcher implements PluginPatcher {
         // Their naming mapping is behind the version, syncing manually
         SPECIFIC.put("com/sk89q/worldedit/bukkit/adapter/impl/v1_21/StaticRefraction", WorldEdit::handleStaticRefraction);
         SPECIFIC.put("com/sk89q/worldedit/bukkit/adapter/impl/v1_21/PaperweightAdapter", WorldEdit::handleBukkitAdapter);
+        SPECIFIC.put("com/earth2me/essentials/RandomTeleport", IntegratedPatcher::patchEssentialsRandomTeleport);
+    }
+
+    private static void patchEssentialsRandomTeleport(ClassNode node, ClassRepo classRepo) {
+        // EssentialsX targets the newer Biome interface; Bukkit 1.21.1 still uses an enum.
+        for (var method : node.methods) {
+            for (var instruction : method.instructions) {
+                if (instruction instanceof MethodInsnNode call
+                    && call.getOpcode() == Opcodes.INVOKEINTERFACE
+                    && call.owner.equals("org/bukkit/block/Biome")
+                    && call.name.equals("getKey")
+                    && call.desc.equals("()Lorg/bukkit/NamespacedKey;")) {
+                    call.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    call.itf = false;
+                }
+            }
+        }
     }
 
     @Override
@@ -33,6 +52,7 @@ public class IntegratedPatcher implements PluginPatcher {
         }
         sb.append(" patchers=[");
         sb.append("WorldEdit 1.21.1 4");
+        sb.append(", EssentialsX Biome 1");
         sb.append("]");
         return sb.toString();
     }

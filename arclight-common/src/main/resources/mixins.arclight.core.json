@@ -66,6 +66,7 @@
     "server.commands.GameRuleCommandMixin",
     "server.commands.PlaceCommandMixin",
     "server.commands.ReloadCommandMixin",
+    "server.commands.ScheduleCommandMixin",
     "server.commands.SetSpawnCommandMixin",
     "server.commands.SummonCommandMixin",
     "server.commands.WeatherCommandMixin",
